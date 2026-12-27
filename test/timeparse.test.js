@@ -80,6 +80,23 @@ test("humaniseDuration reads like a person", () => {
   assert.equal(humaniseDuration(48 * 3600000), "2 days");
 });
 
+test("humaniseDuration clamps negative durations to zero", () => {
+  assert.equal(humaniseDuration(-5000), "0 seconds");
+  assert.equal(humaniseDuration(0), "0 seconds");
+});
+
+test("humaniseDuration rounds to minutes starting at 30 seconds", () => {
+  assert.equal(humaniseDuration(29_000), "29 seconds");
+  assert.equal(humaniseDuration(30_000), "1 minute");
+  assert.equal(humaniseDuration(60_000), "1 minute");
+  assert.equal(humaniseDuration(120_000), "2 minutes");
+});
+
+test("humaniseDuration includes remaining hours after a full day", () => {
+  assert.equal(humaniseDuration(24 * 3_600_000), "1 day");
+  assert.equal(humaniseDuration(26 * 3_600_000), "1 day 2 hr");
+});
+
 test("formatClock respects a timezone", () => {
   const d = new Date("2026-10-30T00:30:00Z");
   assert.match(formatClock(d, "Asia/Kolkata"), /6:00/); // +5:30
